@@ -197,7 +197,11 @@ PCK4BITS(eError,eError,eError,eItsMe,eError,eError,eError,eError),//38-3f
 PCK4BITS(eError,eError,eError,eError,eItsMe,eError,eStart,eStart) //40-47 
 };
 
-static const PRUint32 ISO2022JPCharLenTable[] = {0, 0, 0, 0, 0, 0, 0, 0};
+// [cooViewer] ISO-2022-JP uses 10 byte classes (classFactor below is 10, and ISO2022JP_cls
+// assigns classes up to 9), but this table had only 8 entries, so NextState's
+// charLenTable[byteCls] read 1-2 PRUint32 past the end for class 8/9 (global-buffer-overflow
+// found by ASan fuzzing). Size it to the class count, like the CN (9) and HZ (6) models.
+static const PRUint32 ISO2022JPCharLenTable[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 SMModel ISO2022JPSMModel = {
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, ISO2022JP_cls },
