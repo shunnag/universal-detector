@@ -39,11 +39,17 @@
 
 #include "nsPkgInt.h"
 
-typedef enum {
+// [cooViewer] The coding state machines store intermediate state numbers (0..N) that are not
+// named enumerators; loading such a value into a strict enum variable is undefined behavior in
+// C++ (flagged by -fsanitize=enum / UBSan). Keep the three well-known terminal states as named
+// constants but model the stored state as a plain integer, so every state value is valid.
+// See MODERNIZATION.md.
+enum {
    eStart = 0,
    eError = 1,
-   eItsMe = 2 
-} nsSMState;
+   eItsMe = 2
+};
+typedef PRUint32 nsSMState;
 
 #define GETCLASS(c) GETFROMPCK(((unsigned char)(c)), mModel->classTable)
 
